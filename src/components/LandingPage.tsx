@@ -1,4 +1,5 @@
 import { useState, useEffect, KeyboardEvent, Suspense, useMemo } from 'react';
+import { Logo } from './ui/Logo';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -92,7 +93,11 @@ export function LandingPage() {
           <span>Interactive 3D GitHub City Generator</span>
         </div>
 
-        {/* Headline */}
+        {/* Logo + Headline */}
+        <div className="mb-3 flex justify-center">
+          <Logo size={56} showText={false} />
+        </div>
+
         <h1 className="text-6xl sm:text-7xl font-bold text-center leading-none mb-3">
           <span className="text-white">Git</span>
           <span className="text-gradient">ropolis</span>
