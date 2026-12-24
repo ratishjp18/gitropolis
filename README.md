@@ -5,7 +5,7 @@
 **Every commit builds a city.**
 
 Transform any GitHub profile into an immersive, interactive 3D city.  
-Repositories become skyscrapers. Codebase size shapes the skyline. Languages define the architecture.
+Repositories become skyscrapers. Codebase size and commits shape the skyline. Languages form the neighbourhoods.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981.svg)](./LICENSE)
 [![Built with React](https://img.shields.io/badge/React-18-61DAFB?logo=react)](https://react.dev)
@@ -19,78 +19,93 @@ Repositories become skyscrapers. Codebase size shapes the skyline. Languages def
 
 ## 🧠 What is Gitropolis?
 
-Gitropolis turns your GitHub profile into a **living, explorable 3D city** — no bar charts, no tables, no dashboards. Instead of reading numbers, you *experience* your developer history as an immersive miniature metropolis.
+Gitropolis turns your GitHub profile into a **living, explorable 3D city**. Instead of only reading numbers, you *experience* your developer history as a miniature metropolis.
 
-- Every repository you've created becomes a **building**
-- The bigger your codebase, the **taller and wider** that building is
-- Activity level (forks, issues, age) adds further height to show commit volume
-- Window brightness reflects **how recently** you pushed — bright for active, dark for dormant
-- Programming languages create **distinct neighbourhoods** with their own architectural styles and GitHub colour palettes
-- Your largest repository stands at the **city centre** as the landmark building
-
-Whether you're a recruiter scanning a portfolio, a developer showing off a career timeline, or just curious what your GitHub history looks like from above — Gitropolis makes it visual and memorable.
+- Your repositories become **buildings** (up to 60)
+- A bigger codebase and more commits make a building **taller**
+- Commit count decides a building's **architectural style**
+- Window brightness reflects **how recently** you pushed
+- Repositories with the same language are placed together in **neighbourhoods**
+- The **Town Hall** at the city centre stands for your largest repository and opens your developer profile
 
 ---
 
 ## ✨ Features
 
 ### 🏗 City Generation
-- Up to 60 buildings generated from real GitHub data — no fabricated numbers
-- **Building height** driven by repo size + commit activity proxies (age, forks, open issues, recency)
-- **Building footprint** driven purely by repository size in KB
-- **Window brightness** based on days since last push — recently active repos glow, dormant ones sit dark
-- **Largest repo** placed at city centre with a floating animated crown
-- Deterministic layout — same profile always generates the same city (seeded RNG)
-- Dynamic city size — small profiles get a compact city, large profiles get a sprawling metropolis
+- Buildings generated from real GitHub data
+- **Height** driven by repository size, commit count, age, forks, open issues and recent pushes
+- **Footprint** driven by repository size, then shaped by the architectural style
+- **Window brightness** based on days since the last push (archived repositories sit dark)
+- Stable layout: seeded by username, so the same data gives the same city
+- City size grows with the number of repositories
 
 ### 🏛 Architecture
-- **7 architectural archetypes** per language (glass tower, podium, art deco, brutalist, standard, residential, industrial)
-- **22+ language styles** using GitHub's official language colours
-- Mixed roof types across all buildings (flat, stepped, pointed, dome, modern, industrial)
-- Each building has a door, lobby, and rooftop detail
-- Warm amber window interiors — offices, monitors, and residential lighting
+
+Each building takes one of seven styles from its commit count:
+
+| Commits | Style |
+|---|---|
+| 50+ | Glass tower |
+| 40–49 | Art deco |
+| 30–39 | Podium + tower |
+| 20–29 | Office block |
+| 12–19 | Residential |
+| 6–11 | Industrial |
+| 1–5 | Brutalist |
+
+If no commit count is available, the style is picked from the language (or the height).
+
+- **21 language colour styles**, plus a default for other languages
+- The **Town Hall**: a tiered tower with a spire, set in a plaza with a pool and palms
 
 ### 🌃 Environment
-- **2 themes** — Dark (emerald night city) and Light (warm daytime city) with one-click toggle
-- Night sky with animated **crescent moon**, **shooting stars**, and **meteors**
-- Day sky with a **glowing sun** and corona
-- Dynamic fog that scales to city size
-- Animated stars, hemisphere lighting, and IBL reflections
+- **Night** and **Day** themes with a one-click toggle
+- Night sky with stars, Milky Way, crescent moon, shooting stars and meteors
+- Day sky with a glowing sun
+- Island setting with beach, ocean, palm trees and distant hills
 
 ### 🚗 Living City
-- **Cars, bikes, and buses** travelling on actual roads — not through buildings
-- Vehicles follow real road positions aligned to the building grid
-- **Traffic signals** at intersections with animated red/yellow/green cycles
-- Vehicles slow down and stop at red lights
-- **Streetlights** with warm amber sodium glow at night
-- **Trees** (round oak, pine, branching) placed alongside roads
-- **Zebra crossings** at intersections
+- Cars, bikes and buses driving on the roads
+- Animated traffic signals, with vehicles stopping for red lights
+- Streetlights with an amber glow at night
+- Round and pine trees along the roads
+- Zebra crossings at intersections
 
 ### 🌦 Weather
-- **Rain** — 2200 animated streak particles + wet ground reflection
-- **Snow** — 1400 drifting snowflakes with realistic wind drift
-- **Fog** — heavy rolling fog that pulses in and out
-- Cycle through weather with one click
+
+Click the weather button to cycle through the modes. **Auto** is the default and changes the weather every 30 seconds.
+
+| Mode | Effect |
+|---|---|
+| Sunny | Clear sky |
+| Cloudy | Drifting clouds |
+| Rain | Rain streaks and puddles |
+| Storm | Heavy rain, lightning and dark clouds |
+| Snow | Snowflakes and snow cover |
+| Fog | Heavy rolling fog |
+| Sandstorm | Blowing sand and dust |
 
 ### 🗺 Navigation
-- **Orbital view** — orbit, zoom and pan around the full city
-- **Street-level view** — click the Street button to drop to eye-level and explore on foot
-  - WASD / Arrow keys to walk
-  - Mouse drag to look around
-  - Click on the street to teleport-walk to that spot
-  - Click Exit Street to fly back to your previous position
-- **Cinematic flyover** — 28-second auto-pilot drone shot sweeping across the city
-- **Mini-map** — live 2D overhead map showing building positions and your camera location
+- **Orbital view:** rotate, zoom and pan around the city
+- **On-screen controls:** zoom buttons and a rotate/pan toggle
+- **Reset:** return the camera to the overview
+- **Street view:** walk the city at eye level
+- **Mini-map:** live overhead map
+  - Rotating or north-up mode
+  - Expandable view with a language legend
+  - Click to fly to a spot or open a building
+  - Scroll to zoom, double-click to reset
 
 ### 🔍 Interaction
-- Click any building to open its **repository detail panel** (description, stars, forks, issues, language, size, last push)
-- Hover for a quick name tooltip
-- Search repos by name — matching buildings highlight in the city
-- Full repository link opens directly on GitHub
+- Hover a building for its name
+- Click a building for the **repository panel**: description, stars, forks, watchers, issues, language, size, last update, architecture, commits, topics and a GitHub link, with previous/next buttons
+- Click the Town Hall for the **City Hall panel**: profile, community and repository totals, notable repositories, commit counts and language breakdown
+- Search repositories by name, then pick a result to fly to it
 
-### 📤 Sharing
-- **Screenshot** — download a PNG of your city
-- **Share link** — copy a URL that loads any public GitHub profile
+### 📤 Saving and Sharing
+- **Screenshot:** download a PNG of the city
+- **Direct link:** the address bar becomes `?user=<username>`, which you can copy and share
 
 ---
 
@@ -109,7 +124,7 @@ git clone https://github.com/ratishjp18/gitropolis.git
 cd gitropolis
 
 # Install dependencies
-npm install
+npm install --legacy-peer-deps
 
 # Start the development server
 npm run dev
@@ -117,9 +132,21 @@ npm run dev
 
 Open [http://localhost:5173](http://localhost:5173) and enter any public GitHub username.
 
-### Optional: Higher API rate limit
+`--legacy-peer-deps` is needed because `@react-three/drei` 10 declares React Three Fiber 9 as a peer dependency, while this project uses Fiber 8.
 
-By default the app uses GitHub's unauthenticated API (60 requests/hour per IP). For higher limits (5,000/hour), add a personal access token:
+### Scripts
+
+| Command | Does |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Type-check and build to `dist/` |
+| `npm run preview` | Serve the production build locally |
+
+### GitHub token (recommended)
+
+Without a token, GitHub allows 60 API requests per hour per IP. Loading one profile with many repositories can use all of them, because commit counts need one request per repository (up to 60). When a commit count cannot be fetched, the building falls back to a style based on its language.
+
+A personal access token raises the limit to 5,000 per hour and also enables branch counts:
 
 ```bash
 cp .env.example .env
@@ -130,7 +157,9 @@ cp .env.example .env
 VITE_GITHUB_TOKEN=ghp_your_token_here
 ```
 
-No scopes required — the token only reads public data.
+No scopes are required to read public data.
+
+> ⚠️ `VITE_` variables are embedded in the built JavaScript. Do not publish a build that was made with your token.
 
 ---
 
@@ -141,12 +170,12 @@ No scopes required — the token only reads public data.
 | Framework | React 18 + TypeScript 5.5 |
 | 3D Engine | Three.js 0.168 |
 | React 3D | React Three Fiber 8 + @react-three/drei |
-| Post-processing | @react-three/postprocessing — Bloom, Vignette |
+| Post-processing | @react-three/postprocessing (Bloom, Vignette) |
 | State | Zustand 5 |
 | Styling | Tailwind CSS 3.4 |
 | Build | Vite 5.4 |
 | Data | GitHub REST API v3 (no backend, fully client-side) |
-| Caching | localStorage with 5-minute TTL |
+| Caching | localStorage (5 minutes for profile and repositories, 1 hour for commit and branch counts) |
 
 ---
 
@@ -156,47 +185,54 @@ No scopes required — the token only reads public data.
 src/
 ├── components/
 │   ├── city/
-│   │   ├── Building.tsx        # 7 architectural archetypes, static window textures
-│   │   ├── CityEnvironment.tsx # IBL, lighting, moon, shooting stars, sun
-│   │   ├── Ground.tsx          # Road network aligned to building grid
-│   │   ├── Streetlights.tsx    # Cobra-head lamp posts with amber glow
-│   │   ├── TrafficSignals.tsx  # Animated R/Y/G signals at intersections
-│   │   ├── Trees.tsx           # Round oak, pine, branching tree variants
-│   │   ├── Vehicles.tsx        # Cars, bikes, buses with traffic signal stopping
-│   │   └── Weather.tsx         # Rain, snow, fog particle systems
+│   │   ├── Building.tsx        # Seven architectural styles and window textures
+│   │   ├── CityEnvironment.tsx # Sky, lighting, fog, moon, sun
+│   │   ├── Ground.tsx          # Roads, terrain, beach and ocean
+│   │   ├── Streetlights.tsx    # Lamp posts
+│   │   ├── TownHall.tsx        # Central landmark tower and plaza
+│   │   ├── TrafficSignals.tsx  # Animated signals
+│   │   ├── Trees.tsx           # Round and pine trees
+│   │   ├── Vehicles.tsx        # Cars, bikes, buses
+│   │   └── Weather.tsx         # Weather modes and auto-cycle
 │   ├── ui/
-│   │   ├── BuildingModal.tsx   # Repository detail panel
-│   │   ├── HoverTooltip.tsx    # Quick repo name on hover
-│   │   ├── LoadingScreen.tsx   # Animated city-rise loader
-│   │   ├── MiniMap.tsx         # Live 2D overhead map
-│   │   ├── StatsPanel.tsx      # Profile stats + language breakdown
-│   │   └── Toolbar.tsx         # Controls: theme, street, flyover, weather, share
-│   ├── CityScene.tsx           # R3F canvas, street walker, flyover, camera
-│   └── LandingPage.tsx         # Animated landing with live demo city
+│   │   ├── BuildingModal.tsx   # Repository panel
+│   │   ├── HoverTooltip.tsx    # Name on hover
+│   │   ├── LoadingScreen.tsx   # Loading animation
+│   │   ├── Logo.tsx            # App logo
+│   │   ├── MiniMap.tsx         # Overhead map
+│   │   ├── StatsPanel.tsx      # Stats sidebar (not currently shown)
+│   │   ├── Toolbar.tsx         # Main controls
+│   │   └── TownHallModal.tsx   # City Hall profile panel
+│   ├── CityScene.tsx           # 3D canvas, cameras, street view
+│   ├── ErrorBoundary.tsx       # Error screen with reload button
+│   └── LandingPage.tsx         # Landing page with demo city
 ├── lib/
-│   ├── cityGenerator.ts        # Procedural layout, spiral placement, vehicles, signals
-│   ├── github.ts               # API client with localStorage caching
-│   ├── seededRandom.ts         # Mulberry32 deterministic PRNG
-│   ├── themes.ts               # Dark and Light theme definitions
-│   └── trafficSystem.ts        # Signal timing and vehicle speed multiplier
+│   ├── cityGenerator.ts        # Layout, sizing, vehicles, signals
+│   ├── github.ts               # GitHub API client with caching
+│   ├── liveCamera.ts           # Camera state shared with the mini-map
+│   ├── seededRandom.ts         # Deterministic random numbers
+│   ├── themes.ts               # Day and night themes
+│   └── trafficSystem.ts        # Signal timing
 ├── store/
 │   └── store.ts                # Zustand global state
-└── types/
-    └── index.ts                # Shared TypeScript interfaces
+├── types/
+│   └── index.ts                # Shared TypeScript types
+├── App.tsx                     # App views and on-screen map controls
+└── main.tsx                    # Entry point
 ```
 
 ---
 
 ## 📖 How City Generation Works
 
-1. **Fetch** — Pulls public profile and up to 400 repositories from the GitHub REST API
-2. **Sort & Group** — Repos grouped by primary language, sorted by activity score within each group
-3. **Landmark** — Largest repo (by size in KB) is moved to position 0 and placed at the city centre
-4. **Spiral placement** — Buildings placed in a clockwise spiral outward from the centre, same-language repos naturally cluster into neighbourhoods
-5. **Sizing** — `height = 1.5 + log(size) × 2.6 + activity_bonus`, `footprint = log(size) × 0.6–0.72`
-6. **Roads** — Generated only between cells that have adjacent buildings — dynamic, no empty roads
-7. **Vehicles & Signals** — Spawned on actual road positions, signals placed at every other intersection
-8. **Render** — React Three Fiber with ACESFilmic tone mapping, bloom, and vignette
+1. **Fetch:** public profile and up to 400 repositories, then commit counts for up to 60 of them
+2. **Group and sort:** repositories are grouped by language (largest group first) and ranked by stars, forks, watchers and recency
+3. **Select:** the first 60 in that order are kept
+4. **Landmark:** the largest of those (by size) goes to the centre as the Town Hall, with a clear plaza around it
+5. **Place:** the rest spiral outward from the centre, so each language forms a neighbourhood
+6. **Size:** height grows logarithmically with size and commits (capped at 32 units); footprint grows with size
+7. **Roads and life:** roads, streetlights, trees, vehicles and signals are added around the occupied blocks
+8. **Render:** React Three Fiber with ACES Filmic tone mapping, bloom and vignette
 
 ---
 
@@ -204,21 +240,16 @@ src/
 
 | Action | How |
 |---|---|
-| Orbit / rotate | Left-click drag |
-| Zoom | Scroll wheel |
-| Pan | Right-click drag |
-| Select building | Click any building |
-| Enter street view | Toolbar → Street |
-| Walk in street view | WASD or Arrow keys |
-| Look around | Mouse drag |
-| Click-to-walk | Click on a street in street mode |
-| Exit street view | Toolbar → Exit Street |
-| Cinematic flyover | Toolbar → Flyover |
-| Toggle theme | Toolbar → Dark / Light |
-| Weather | Toolbar → Weather (cycles rain → snow → fog → off) |
-| Search repos | Toolbar → Search |
-| Screenshot | Toolbar → Screenshot |
-| Share | Toolbar → Share (copies URL) |
+| Rotate | Left-click drag |
+| Pan | Right-click drag, or switch on pan mode (bottom right) |
+| Zoom | Scroll wheel, or + / − buttons |
+| Open repository panel | Click a building |
+| Open City Hall panel | Click the Town Hall |
+| Enter / exit street view | Toolbar → Street / Exit Street (Esc also exits) |
+| Walk in street view | WASD or arrow keys |
+| Look around in street view | Mouse drag |
+| Move to a spot in street view | Click on the ground |
+| Toolbar | Home, Fullscreen, Reset, Search, Day/Night, Street, Weather, Screenshot, Hide UI |
 
 ---
 
