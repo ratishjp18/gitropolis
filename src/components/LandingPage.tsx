@@ -23,6 +23,7 @@ function DemoCity() {
           theme={DEFAULT_THEME}
           isSelected={false}
           isHighlighted={false}
+          isDimmed={false}
           onHover={() => {}}
           onClick={() => {}}
         />
@@ -51,7 +52,7 @@ export function LandingPage() {
     if (e.key === 'Enter') handleExplore();
   };
 
-  const examples = ['torvalds', 'gaearon', 'sindresorhus', 'yyx990803', 'ratishjp18'];
+  const examples = ['ratishjp18'];
 
   return (
     <div className="relative w-full h-full overflow-hidden">
@@ -59,7 +60,7 @@ export function LandingPage() {
       <div className="absolute inset-0">
         <Canvas
           gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, outputColorSpace: THREE.SRGBColorSpace }}
-          camera={{ position: [40, 50, 70], fov: 50 }}
+          camera={{ position: [80, 90, 120], fov: 48 }}
           style={{ background: DEFAULT_THEME.sky }}
         >
           <fog attach="fog" args={[DEFAULT_THEME.fog, 40, 180]} />
