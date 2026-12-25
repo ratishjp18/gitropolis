@@ -1,64 +1,57 @@
+/** Perf-first trees: 2 meshes each (trunk + canopy). */
 import type { TreeData, Theme } from '../../types';
+import * as THREE from 'three';
 
 interface Props { trees: TreeData[]; theme: Theme }
 
+function leafColor(theme: Theme) {
+  return theme.id === 'sakura'  ? '#CC8898'
+       : theme.id === 'matrix'  ? '#1A6830'
+       : theme.id === 'voxel'   ? '#3A7A28'
+       : theme.id === 'solaris' ? '#6A7830'
+       : '#3A6028';
+}
+function barkColor(theme: Theme) {
+  return theme.id === 'sakura' ? '#7A5040' : '#5A4030';
+}
+
 function Tree({ data, theme }: { data: TreeData; theme: Theme }) {
   const [tx, , tz] = data.position;
-  const s = data.scale;
+  const s   = data.scale;
+  const lf  = leafColor(theme);
+  const brk = barkColor(theme);
 
-  const trunkColor = theme.id === 'sakura' ? '#7A4A2A' : theme.id === 'voxel' ? '#8B4513' : '#3A2510';
-  const leafColor  = theme.id === 'sakura'  ? '#FFB7C5'
-                   : theme.id === 'matrix'  ? '#00AA20'
-                   : theme.id === 'voxel'   ? '#228B22'
-                   : theme.id === 'solaris' ? '#4A7A20'
-                   : '#1A6020';
-
+  // Pine variant — stacked cones
   if (data.variant === 1) {
-    // Pine / cone tree
+    const dark = '#' + new THREE.Color(lf).multiplyScalar(0.75).getHexString();
     return (
-      <group position={[tx, 0, tz]} scale={[s, s, s]}>
-        <mesh position={[0, 0.6, 0]} castShadow>
-          <cylinderGeometry args={[0.15, 0.2, 1.2, 6]} />
-          <meshStandardMaterial color={trunkColor} roughness={0.9} />
+      <group position={[tx, 0, tz]} scale={s}>
+        <mesh position={[0, 0.65, 0]} castShadow>
+          <cylinderGeometry args={[0.13, 0.20, 1.3, 6]} />
+          <meshStandardMaterial color={brk} roughness={1.0} />
         </mesh>
-        <mesh position={[0, 2.4, 0]} castShadow>
-          <coneGeometry args={[1.1, 2.4, 6]} />
-          <meshStandardMaterial color={leafColor} roughness={0.8} />
+        <mesh position={[0, 2.1, 0]} castShadow>
+          <coneGeometry args={[1.1, 2.6, 8]} />
+          <meshStandardMaterial color={lf} roughness={0.92} />
         </mesh>
-        <mesh position={[0, 3.6, 0]} castShadow>
-          <coneGeometry args={[0.8, 2.0, 6]} />
-          <meshStandardMaterial color={leafColor} roughness={0.8} />
+        <mesh position={[0, 3.2, 0]} castShadow>
+          <coneGeometry args={[0.75, 1.9, 8]} />
+          <meshStandardMaterial color={dark} roughness={0.94} />
         </mesh>
       </group>
     );
   }
 
-  if (data.variant === 2) {
-    // Bush / shrub
-    return (
-      <group position={[tx, 0, tz]} scale={[s * 0.8, s * 0.8, s * 0.8]}>
-        <mesh position={[0, 0.9, 0]} castShadow>
-          <sphereGeometry args={[1.1, 8, 6]} />
-          <meshStandardMaterial color={leafColor} roughness={0.9} />
-        </mesh>
-        <mesh position={[0.6, 0.7, 0.3]} castShadow>
-          <sphereGeometry args={[0.75, 7, 5]} />
-          <meshStandardMaterial color={leafColor} roughness={0.9} />
-        </mesh>
-      </group>
-    );
-  }
-
-  // Default round tree
+  // Default round tree — trunk + sphere
   return (
-    <group position={[tx, 0, tz]} scale={[s, s, s]}>
-      <mesh position={[0, 0.7, 0]} castShadow>
-        <cylinderGeometry args={[0.18, 0.22, 1.4, 6]} />
-        <meshStandardMaterial color={trunkColor} roughness={0.9} />
+    <group position={[tx, 0, tz]} scale={s}>
+      <mesh position={[0, 0.9, 0]} castShadow>
+        <cylinderGeometry args={[0.11, 0.18, 1.8, 7]} />
+        <meshStandardMaterial color={brk} roughness={1.0} />
       </mesh>
-      <mesh position={[0, 2.3, 0]} castShadow>
-        <sphereGeometry args={[1.2, 10, 8]} />
-        <meshStandardMaterial color={leafColor} roughness={0.85} />
+      <mesh position={[0, 2.7, 0]} castShadow>
+        <sphereGeometry args={[1.25, 8, 7]} />
+        <meshStandardMaterial color={lf} roughness={0.92} />
       </mesh>
     </group>
   );
