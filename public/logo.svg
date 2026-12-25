@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 48" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D1420"/>
+      <stop offset="100%" stop-color="#070B10"/>
+    </linearGradient>
+    <linearGradient id="landmarkGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="textGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="1.2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Icon area (48×48 portion) -->
+  <rect width="48" height="48" rx="11" fill="url(#bgGrad)"/>
+
+  <!-- Ground glow -->
+  <ellipse cx="24" cy="43" rx="17" ry="3" fill="#10B981" opacity="0.12"/>
+
+  <!-- Buildings -->
+  <rect x="4"  y="33" width="6"  height="11" rx="1" fill="#121E2E"/>
+  <rect x="11" y="27" width="8"  height="17" rx="1" fill="#162030"/>
+  <rect x="20" y="13" width="9"  height="31" rx="1" fill="url(#landmarkGrad)" filter="url(#glow)"/>
+  <rect x="30" y="24" width="8"  height="20" rx="1" fill="#162030"/>
+  <rect x="39" y="31" width="6"  height="13" rx="1" fill="#121E2E"/>
+
+  <!-- Landmark windows -->
+  <rect x="22" y="16" width="2" height="2" rx="0.4" fill="white" opacity="0.9"/>
+  <rect x="25" y="16" width="2" height="2" rx="0.4" fill="white" opacity="0.7"/>
+  <rect x="22" y="21" width="2" height="2" rx="0.4" fill="white" opacity="0.85"/>
+  <rect x="25" y="21" width="2" height="2" rx="0.4" fill="white" opacity="0.95"/>
+  <rect x="22" y="26" width="2" height="2" rx="0.4" fill="white" opacity="0.75"/>
+  <rect x="25" y="26" width="2" height="2" rx="0.4" fill="white" opacity="0.80"/>
+
+  <!-- Side windows -->
+  <rect x="13" y="29" width="2" height="2" rx="0.4" fill="#10B981" opacity="0.5"/>
+  <rect x="16" y="29" width="2" height="2" rx="0.4" fill="#10B981" opacity="0.3"/>
+  <rect x="32" y="26" width="2" height="2" rx="0.4" fill="#10B981" opacity="0.5"/>
+  <rect x="35" y="26" width="2" height="2" rx="0.4" fill="#10B981" opacity="0.3"/>
+
+  <!-- Spire -->
+  <rect x="23.5" y="6" width="2" height="9" rx="1" fill="#6EE7B7"/>
+  <circle cx="24.5" cy="6.5" r="1.4" fill="#6EE7B7" opacity="0.9" filter="url(#glow)"/>
+
+  <!-- Ground line -->
+  <rect x="3" y="43.5" width="42" height="1.2" rx="0.6" fill="#10B981" opacity="0.28"/>
+
+  <!-- Wordmark: "Git" in white -->
+  <text x="58" y="31" font-family="Inter, system-ui, sans-serif" font-weight="700" font-size="22" fill="white" letter-spacing="-0.5">Git</text>
+  <!-- Wordmark: "ropolis" in emerald gradient -->
+  <text x="88" y="31" font-family="Inter, system-ui, sans-serif" font-weight="700" font-size="22" fill="url(#textGrad)" letter-spacing="-0.5">ropolis</text>
+</svg>

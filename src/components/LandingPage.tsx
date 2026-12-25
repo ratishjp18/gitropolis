@@ -1,4 +1,5 @@
 import { useState, useEffect, KeyboardEvent, Suspense, useMemo } from 'react';
+import { Logo } from './ui/Logo';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -22,6 +23,7 @@ function DemoCity() {
           theme={DEFAULT_THEME}
           isSelected={false}
           isHighlighted={false}
+          isDimmed={false}
           onHover={() => {}}
           onClick={() => {}}
         />
@@ -50,7 +52,7 @@ export function LandingPage() {
     if (e.key === 'Enter') handleExplore();
   };
 
-  const examples = ['torvalds', 'gaearon', 'sindresorhus', 'yyx990803', 'ratishjp18'];
+  const examples = ['ratishjp18'];
 
   return (
     <div className="relative w-full h-full overflow-hidden">
@@ -58,7 +60,7 @@ export function LandingPage() {
       <div className="absolute inset-0">
         <Canvas
           gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, outputColorSpace: THREE.SRGBColorSpace }}
-          camera={{ position: [40, 50, 70], fov: 50 }}
+          camera={{ position: [80, 90, 120], fov: 48 }}
           style={{ background: DEFAULT_THEME.sky }}
         >
           <fog attach="fog" args={[DEFAULT_THEME.fog, 40, 180]} />
@@ -92,7 +94,11 @@ export function LandingPage() {
           <span>Interactive 3D GitHub City Generator</span>
         </div>
 
-        {/* Headline */}
+        {/* Logo + Headline */}
+        <div className="mb-3 flex justify-center">
+          <Logo size={56} showText={false} />
+        </div>
+
         <h1 className="text-6xl sm:text-7xl font-bold text-center leading-none mb-3">
           <span className="text-white">Git</span>
           <span className="text-gradient">ropolis</span>

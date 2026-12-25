@@ -5,13 +5,18 @@ export interface GitHubUser {
   name: string | null;
   avatar_url: string;
   bio: string | null;
+  location: string | null;
+  company: string | null;
+  blog: string | null;
+  twitter_username: string | null;
   public_repos: number;
+  public_gists: number;
   followers: number;
   following: number;
   created_at: string;
+  updated_at: string;
   html_url: string;
 }
-
 export interface GitHubRepo {
   id: number;
   name: string;
@@ -31,6 +36,8 @@ export interface GitHubRepo {
   html_url: string;
   default_branch: string;
   visibility: string;
+  commitCount?: number;
+  branchCount?: number;
 }
 
 export interface GitHubProfile {
@@ -88,29 +95,53 @@ export interface VehicleData {
   speed: number;
   color: string;
   length: number;
+  type: 'car' | 'bike' | 'bus';
+  /** Positions along the travel axis where intersections (and signals) exist */
+  intersections: number[];
+  /** True = E-W road (phase 0 = green first); false = N-S road (phase 0.5 = starts red) */
+  isEWRoad: boolean;
+  /** Start of road loop along travel axis (city edge) */
+  roadStart: number;
+  /** End of road loop along travel axis (opposite city edge) */
+  roadEnd: number;
+}
+
+export interface TrafficSignalData {
+  id: string;
+  position: [number, number, number];
+  /** Y-axis rotation so signal faces approaching traffic */
+  rotation: number;
+  /** 0 = EW road (green first), 0.5 = NS road (starts red) */
+  phaseOffset: number;
 }
 
 export interface CityBounds {
-  minX: number;
-  maxX: number;
-  minZ: number;
-  maxZ: number;
-  centerX: number;
-  centerZ: number;
+  minX: number; maxX: number;
+  minZ: number; maxZ: number;
+  centerX: number; centerZ: number;
   radius: number;
+  gridMinX: number; gridMaxX: number;
+  gridMinZ: number; gridMaxZ: number;
+  /** Unique grid X coords that have at least one building */
+  occupiedX: number[];
+  /** Unique grid Z coords that have at least one building */
+  occupiedZ: number[];
 }
 
 export interface CityLayout {
   buildings: BuildingData[];
   trees: TreeData[];
   streetlights: StreetlightData[];
+  trafficSignals: TrafficSignalData[];
   vehicles: VehicleData[];
   bounds: CityBounds;
   stats: {
     totalBuildings: number;
+    hiddenRepos: number;
     dominantLanguage: string;
     totalStars: number;
     totalForks: number;
+    totalCommits: number;
     languageBreakdown: Array<{ language: string; count: number; color: string }>;
   };
 }

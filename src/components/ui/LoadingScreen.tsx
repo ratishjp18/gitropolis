@@ -1,4 +1,5 @@
 import { useCityStore } from '../../store/store';
+import { Logo } from './Logo';
 
 export function LoadingScreen() {
   const { loadingProgress, loadingMessage, username } = useCityStore();
@@ -7,8 +8,16 @@ export function LoadingScreen() {
     <div className="fixed inset-0 flex flex-col items-center justify-center bg-city-bg z-50">
       {/* Logo */}
       <div className="mb-10 text-center animate-fade-in">
-        <h1 className="text-5xl font-bold text-gradient tracking-tight mb-1">Gitropolis</h1>
-        <p className="text-city-muted text-sm font-mono">Building <span className="text-city-accent">@{username}</span>'s city</p>
+        <div className="flex justify-center mb-3">
+          <Logo size={48} showText={false} />
+        </div>
+        <h1 className="text-4xl font-bold tracking-tight mb-1">
+          <span className="text-white">Git</span>
+          <span className="text-gradient">ropolis</span>
+        </h1>
+        <p className="text-city-muted text-sm font-mono mt-1">
+          Building <span className="text-city-accent">@{username}</span>'s city
+        </p>
       </div>
 
       {/* Animated city silhouette */}
@@ -21,7 +30,7 @@ export function LoadingScreen() {
               height: `${(h / 20) * loadingProgress}%`,
               opacity: loadingProgress > i * 6 ? 1 : 0.2,
               transitionDelay: `${i * 40}ms`,
-              boxShadow: loadingProgress > i * 6 ? `0 0 8px rgba(16,185,129,0.4)` : 'none',
+              boxShadow: loadingProgress > i * 6 ? '0 0 8px rgba(16,185,129,0.4)' : 'none',
             }}
           />
         ))}

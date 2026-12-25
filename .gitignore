@@ -28,6 +28,7 @@ pnpm-debug.log*
 *.tsbuildinfo
 
 # ── Vite ──────────────────────────────────────
+.vite/
 vite.config.ts.timestamp-*
 vite.config.js.timestamp-*
 
