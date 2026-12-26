@@ -106,59 +106,6 @@ function FlyToController({ target, rawTarget, controlsRef }: {
   return null;
 }
 
-// ─── Cinematic flyover ────────────────────────────────────────────────────────
-
-interface FlyoverProps { layout: CityLayout; onComplete: () => void }
-
-function CinematicFlyover({ layout, onComplete }: FlyoverProps) {
-  const { camera } = useThree();
-  const t = useRef(0);
-  const DURATION = 28; // seconds
-
-  const { path, targets } = useMemo(() => {
-    const r = layout.bounds.radius;
-    const pts: THREE.Vector3[] = [
-      new THREE.Vector3(r * 1.1, r * 1.0, r * 1.2),
-      new THREE.Vector3(r * 0.4, r * 0.6, r * 0.8),
-      new THREE.Vector3(0, r * 0.3, r * 0.5),
-      new THREE.Vector3(-r * 0.5, r * 0.2, r * 0.2),
-      new THREE.Vector3(-r * 0.8, r * 0.5, -r * 0.3),
-      new THREE.Vector3(-r * 0.3, r * 0.8, -r * 0.9),
-      new THREE.Vector3(r * 0.6, r * 1.1, -r * 0.7),
-      new THREE.Vector3(r * 1.1, r * 1.0, r * 1.2),
-    ];
-    const tgts: THREE.Vector3[] = [
-      new THREE.Vector3(0, r * 0.1, 0),
-      new THREE.Vector3(0, r * 0.05, 0),
-      new THREE.Vector3(0, 2, 0),
-      new THREE.Vector3(0, 2, 0),
-      new THREE.Vector3(0, r * 0.1, 0),
-      new THREE.Vector3(0, r * 0.1, 0),
-      new THREE.Vector3(0, r * 0.2, 0),
-      new THREE.Vector3(0, r * 0.1, 0),
-    ];
-    return {
-      path: new THREE.CatmullRomCurve3(pts, true),
-      targets: new THREE.CatmullRomCurve3(tgts, true),
-    };
-  }, [layout.bounds.radius]);
-
-  useFrame((_, delta) => {
-    t.current += delta / DURATION;
-    if (t.current >= 1) { onComplete(); return; }
-    const pos = path.getPoint(t.current);
-    const tgt = targets.getPoint(t.current);
-    camera.position.lerp(pos, 0.04);
-    const lookTarget = new THREE.Vector3();
-    camera.getWorldDirection(lookTarget);
-    const desiredDir = tgt.clone().sub(camera.position).normalize();
-    lookTarget.lerp(desiredDir, 0.03);
-    camera.lookAt(camera.position.clone().add(lookTarget));
-  });
-
-  return null;
-}
-
 // ─── Street walker (keyboard movement + first-person mouse look) ─────────────
 
 function StreetWalker({ active, controlsRef }: {
@@ -418,10 +365,6 @@ function Scene({ layout, theme, isPrimary }: SceneProps) {
       <ZoomController />
       <FlyToController target={isPrimary ? cameraTarget : null} rawTarget={isPrimary ? rawCameraTarget : null} controlsRef={controlsRef} />
 
-      {isPrimary && viewMode === 'flyover' && (
-        <CinematicFlyover layout={layout} onComplete={() => setViewMode('orbital')} />
-      )}
-
       <Ground theme={theme} bounds={layout.bounds} weather={weather} />
       {isPrimary && <StreetViewGround bounds={layout.bounds} />}
       <Trees        trees={layout.trees}             theme={theme} />
@@ -436,7 +379,7 @@ function Scene({ layout, theme, isPrimary }: SceneProps) {
       <OrbitControls
         ref={controlsRef}
         makeDefault
-        enabled={viewMode !== 'flyover' && viewMode !== 'street'}
+        enabled={viewMode !== 'street'}
         enableDamping
         dampingFactor={0.07}
         target={[0, viewMode === 'street' ? 1.5 : 2, 0]}

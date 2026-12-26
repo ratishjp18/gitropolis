@@ -14,7 +14,6 @@ export function Toolbar() {
   const searchRef = useRef<HTMLInputElement>(null);
   const isDark    = theme.id === 'dark';
   const isStreet  = viewMode === 'street';
-  const isFlyover = viewMode === 'flyover';
 
   const handleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -90,8 +89,14 @@ export function Toolbar() {
     );
   }
 
-  const weatherIcon  = weather === 'none' ? '🌤' : weather === 'rain' ? '🌧' : weather === 'snow' ? '❄️' : '🌫';
-  const weatherLabel = weather === 'none' ? 'Weather' : weather === 'rain' ? 'Rain' : weather === 'snow' ? 'Snow' : 'Fog';
+  const weatherIcon  = weather === 'auto' ? '🔄' : weather === 'sunny' ? '☀️' : weather === 'cloudy' ? '⛅' : weather === 'rain' ? '🌧' : weather === 'storm' ? '⛈️' : weather === 'snow' ? '❄️' : weather === 'fog' ? '🌫' : '🏜️';
+  const weatherLabel = weather === 'auto' ? 'Auto' : weather === 'sunny' ? 'Sunny' : weather === 'cloudy' ? 'Cloudy' : weather === 'rain' ? 'Rain' : weather === 'storm' ? 'Storm' : weather === 'snow' ? 'Snow' : weather === 'fog' ? 'Fog' : 'Sandstorm';
+  
+  const cycleWeather = () => {
+    const order: typeof weather[] = ['auto', 'sunny', 'cloudy', 'rain', 'storm', 'snow', 'fog', 'sandstorm'];
+    const idx = order.indexOf(weather);
+    setWeather(order[(idx + 1) % order.length]);
+  };
 
   const buttons = [
     { icon: '🏠', label: 'Home',    desc: 'Back to home',         action: () => setView('landing'),           active: false         },
@@ -99,13 +104,11 @@ export function Toolbar() {
     { icon: '⌂',  label: 'Reset',   desc: 'Reset camera to overview', action: triggerCameraReset,              active: false         },
     { icon: '🔍', label: 'Search',  desc: 'Search repos',         action: handleSearchToggle,                 active: showSearch    },
     { icon: isDark ? '☀️' : '🌙', label: isDark ? 'Day' : 'Night', desc: 'Toggle day/night', action: toggleTheme, active: false      },
-    { icon: '🎬', label: isFlyover ? 'Stop' : 'Flyover', desc: 'Cinematic flyover',
-      action: () => setViewMode(isFlyover ? 'orbital' : 'flyover'), active: isFlyover },
     { icon: '🚶', label: isStreet ? 'Exit Street' : 'Street', desc: isStreet ? 'Return to overview' : 'Street-level view',
       action: handleStreetToggle, active: isStreet },
     { icon: weatherIcon, label: weatherLabel, desc: 'Cycle weather',
-      action: () => setWeather(weather === 'none' ? 'rain' : weather === 'rain' ? 'snow' : weather === 'snow' ? 'fog' : 'none'),
-      active: weather !== 'none' },
+      action: cycleWeather,
+      active: weather !== 'sunny' },
     { icon: '📸', label: 'Screenshot', desc: 'Download city image', action: handleScreenshot, active: false },
     { icon: copied ? '✅' : '🔗', label: copied ? 'Copied!' : 'Share', desc: 'Copy link', action: handleShare, active: copied },
     { icon: '👁', label: 'Hide UI', desc: 'Fullscreen view',       action: toggleUI,                          active: false         },
