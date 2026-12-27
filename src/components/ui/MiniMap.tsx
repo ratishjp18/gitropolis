@@ -184,6 +184,7 @@ function drawFrame(
   // 3e. Trees
   ctx.fillStyle = C.tree;
   for (const tree of trees) {
+    if (!tree?.position) continue;
     const [tx, tz] = W(tree.position[0], tree.position[2]);
     ctx.beginPath();
     ctx.arc(tx, tz, 1.5, 0, Math.PI * 2);
@@ -192,7 +193,7 @@ function drawFrame(
 
   // 3f. Buildings
   for (const b of buildings) {
-    if (b.isLandmark) continue;
+    if (!b?.position || b.isLandmark) continue;
     const [bx, bz] = W(b.position[0], b.position[2]);
     const bw = b.width * scale;
     const bd = b.depth * scale;
