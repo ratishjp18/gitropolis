@@ -9,6 +9,7 @@ import { Toolbar } from './components/ui/Toolbar';
 import { HoverTooltip } from './components/ui/HoverTooltip';
 import { MiniMap } from './components/ui/MiniMap';
 import { TownHallModal } from './components/ui/TownHallModal';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 // ─── Map controls overlay: pan toggle + zoom +/− (bottom-right corner) ───────
 
@@ -69,7 +70,11 @@ function MapControls() {
 
 function CityView() {
   const { cityLayout, theme } = useCityStore();
-  if (!cityLayout) return null;
+  
+  if (!cityLayout) {
+    console.warn('[CityView] cityLayout is null/undefined, returning null');
+    return null;
+  }
 
   return (
     <div className="relative w-full h-full">
@@ -93,7 +98,11 @@ export default function App() {
     <div className="w-screen h-screen bg-city-bg overflow-hidden">
       {view === 'landing' && <LandingPage />}
       {view === 'loading' && <LoadingScreen />}
-      {view === 'city'    && <CityView />}
+      {view === 'city'    && (
+        <ErrorBoundary>
+          <CityView />
+        </ErrorBoundary>
+      )}
     </div>
   );
 }
