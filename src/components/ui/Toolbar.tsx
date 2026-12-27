@@ -110,7 +110,6 @@ export function Toolbar() {
       action: cycleWeather,
       active: weather !== 'sunny' },
     { icon: '📸', label: 'Screenshot', desc: 'Download city image', action: handleScreenshot, active: false },
-    { icon: copied ? '✅' : '🔗', label: copied ? 'Copied!' : 'Share', desc: 'Copy link', action: handleShare, active: copied },
     { icon: '👁', label: 'Hide UI', desc: 'Fullscreen view',       action: toggleUI,                          active: false         },
   ];
 

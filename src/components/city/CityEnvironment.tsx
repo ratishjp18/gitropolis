@@ -279,10 +279,14 @@ function Sun({ sunPos }: { sunPos: [number, number, number] }) {
 export function CityEnvironment({ theme }: Props) {
   const skyHigh = theme.isNight ? '#8AAAC8' : '#D0E8FF';
   const skyLow  = theme.isNight ? '#3A3028' : '#907860';
+  
+  // Extended fog for open world feel - pushed much further out
+  const fogNear = theme.fogNear * 1.5;
+  const fogFar = Math.max(theme.fogFar * 2.5, 600);
 
   return (
     <>
-      <fog attach="fog" args={[theme.fog, theme.fogNear, theme.fogFar]} />
+      <fog attach="fog" args={[theme.fog, fogNear, fogFar]} />
       <EnvironmentMap theme={theme} />
 
       <hemisphereLight color={skyHigh} groundColor={skyLow}
