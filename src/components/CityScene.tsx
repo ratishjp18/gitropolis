@@ -1,4 +1,4 @@
-import { useRef, useEffect, useLayoutEffect, Suspense, useCallback, useMemo } from 'react';
+import { useRef, useEffect, Suspense, useCallback, useMemo } from 'react';
 import type { RefObject } from 'react';
 import { Canvas, useThree, useFrame } from '@react-three/fiber';
 import { OrbitControls, AdaptiveDpr } from '@react-three/drei';
@@ -19,6 +19,13 @@ import { Weather } from './city/Weather';
 import { TownHall } from './city/TownHall';
 import { CELL_SIZE } from '../lib/cityGenerator';
 import type { BuildingData, CityLayout, Theme } from '../types';
+
+// ─── Constants for camera constraints ────────────────────────────────────────
+
+const MIN_CAMERA_HEIGHT = 3;        // Minimum height above ground (aerial view)
+const STREET_EYE_HEIGHT = 1.9;      // Eye level for street mode
+const MIN_POLAR_ANGLE = 0.1;        // Prevent looking straight down
+const MAX_POLAR_ANGLE = Math.PI / 2 - 0.08; // ~85° - prevents going below horizon
 
 // ─── Camera tracker (feeds mini-map + store) ─────────────────────────────────
 
@@ -45,6 +52,24 @@ function CameraTracker() {
   return null;
 }
 
+// ─── Camera height enforcer (prevents going below ground) ────────────────────
+
+function CameraHeightEnforcer({ active }: { active: boolean }) {
+  const { camera } = useThree();
+  
+  useFrame(() => {
+    // Only enforce in orbital mode (street mode has its own height lock)
+    if (!active) return;
+    
+    // Clamp camera height to minimum
+    if (camera.position.y < MIN_CAMERA_HEIGHT) {
+      camera.position.y = MIN_CAMERA_HEIGHT;
+    }
+  });
+  
+  return null;
+}
+
 // ─── Zoom controller (driven by +/− overlay buttons) ─────────────────────────
 
 function ZoomController() {
@@ -57,7 +82,14 @@ function ZoomController() {
     const dir = camera.position.clone().sub(orbitTarget);
     const factor = zoomDir === 'in' ? 0.94 : 1.06;  // 6 % step per frame while held
     const newDist = Math.min(Math.max(dir.length() * factor, 8), 280);
-    camera.position.copy(orbitTarget.clone().add(dir.normalize().multiplyScalar(newDist)));
+    const newPos = orbitTarget.clone().add(dir.normalize().multiplyScalar(newDist));
+    
+    // Enforce minimum camera height during zoom
+    if (newPos.y < MIN_CAMERA_HEIGHT) {
+      newPos.y = MIN_CAMERA_HEIGHT;
+    }
+    
+    camera.position.copy(newPos);
   });
 
   return null;
@@ -84,16 +116,26 @@ function FlyToController({ target, rawTarget, controlsRef }: {
 
   useEffect(() => {
     if (!target) return;
-    destPos.current = new THREE.Vector3(...target).add(new THREE.Vector3(10, 14, 18));
+    const dest = new THREE.Vector3(...target).add(new THREE.Vector3(10, 14, 18));
+    // Enforce minimum camera height for fly-to destinations
+    if (dest.y < MIN_CAMERA_HEIGHT) {
+      dest.y = MIN_CAMERA_HEIGHT;
+    }
+    destPos.current = dest;
     // Point controls at the building once — drei's own useFrame handles damping from here
-    if (controlsRef.current) {
+    if (controlsRef.current && controlsRef.current.target) {
       controlsRef.current.target.set(target[0], 2, target[2]);
     }
   }, [target]); // eslint-disable-line
 
   useEffect(() => {
     if (!rawTarget) return;
-    destPos.current = new THREE.Vector3(...rawTarget);
+    const dest = new THREE.Vector3(...rawTarget);
+    // Enforce minimum camera height (except for street mode which uses STREET_EYE_HEIGHT)
+    if (dest.y > STREET_EYE_HEIGHT + 0.5 && dest.y < MIN_CAMERA_HEIGHT) {
+      dest.y = MIN_CAMERA_HEIGHT;
+    }
+    destPos.current = dest;
     // Don't redirect look-at for street-view restores
   }, [rawTarget]);
 
@@ -106,64 +148,12 @@ function FlyToController({ target, rawTarget, controlsRef }: {
   return null;
 }
 
-// ─── Cinematic flyover ────────────────────────────────────────────────────────
-
-interface FlyoverProps { layout: CityLayout; onComplete: () => void }
-
-function CinematicFlyover({ layout, onComplete }: FlyoverProps) {
-  const { camera } = useThree();
-  const t = useRef(0);
-  const DURATION = 28; // seconds
-
-  const { path, targets } = useMemo(() => {
-    const r = layout.bounds.radius;
-    const pts: THREE.Vector3[] = [
-      new THREE.Vector3(r * 1.1, r * 1.0, r * 1.2),
-      new THREE.Vector3(r * 0.4, r * 0.6, r * 0.8),
-      new THREE.Vector3(0, r * 0.3, r * 0.5),
-      new THREE.Vector3(-r * 0.5, r * 0.2, r * 0.2),
-      new THREE.Vector3(-r * 0.8, r * 0.5, -r * 0.3),
-      new THREE.Vector3(-r * 0.3, r * 0.8, -r * 0.9),
-      new THREE.Vector3(r * 0.6, r * 1.1, -r * 0.7),
-      new THREE.Vector3(r * 1.1, r * 1.0, r * 1.2),
-    ];
-    const tgts: THREE.Vector3[] = [
-      new THREE.Vector3(0, r * 0.1, 0),
-      new THREE.Vector3(0, r * 0.05, 0),
-      new THREE.Vector3(0, 2, 0),
-      new THREE.Vector3(0, 2, 0),
-      new THREE.Vector3(0, r * 0.1, 0),
-      new THREE.Vector3(0, r * 0.1, 0),
-      new THREE.Vector3(0, r * 0.2, 0),
-      new THREE.Vector3(0, r * 0.1, 0),
-    ];
-    return {
-      path: new THREE.CatmullRomCurve3(pts, true),
-      targets: new THREE.CatmullRomCurve3(tgts, true),
-    };
-  }, [layout.bounds.radius]);
-
-  useFrame((_, delta) => {
-    t.current += delta / DURATION;
-    if (t.current >= 1) { onComplete(); return; }
-    const pos = path.getPoint(t.current);
-    const tgt = targets.getPoint(t.current);
-    camera.position.lerp(pos, 0.04);
-    const lookTarget = new THREE.Vector3();
-    camera.getWorldDirection(lookTarget);
-    const desiredDir = tgt.clone().sub(camera.position).normalize();
-    lookTarget.lerp(desiredDir, 0.03);
-    camera.lookAt(camera.position.clone().add(lookTarget));
-  });
-
-  return null;
-}
-
 // ─── Street walker (keyboard movement + first-person mouse look) ─────────────
 
-function StreetWalker({ active, controlsRef }: {
+function StreetWalker({ active, controlsRef, layout }: {
   active: boolean;
   controlsRef: React.RefObject<OrbitControlsImpl>;
+  layout: CityLayout;
 }) {
   const { camera, gl } = useThree();
   const keys     = useRef<Set<string>>(new Set());
@@ -171,64 +161,109 @@ function StreetWalker({ active, controlsRef }: {
   const dragging = useRef(false);
   const fwd      = useRef(new THREE.Vector3());
   const right    = useRef(new THREE.Vector3());
+  const wasActive = useRef(false);
 
-  // ── On EXIT: snap camera to saved aerial position BEFORE OrbitControls
-  //    re-enables. useLayoutEffect fires before the next RAF frame.
-  //    Call controls.update() to overwrite the stale spherical state so drei's
-  //    own enabled-change effect doesn't re-snap the camera back to street level.
-  useLayoutEffect(() => {
-    if (active) return;
-    const pos = useCityStore.getState().streetEntryPos;
-    if (pos) {
-      camera.position.set(pos[0], pos[1], pos[2]);
-    } else {
-      camera.position.set(60, 70, 80);
+  // ── On EXIT: restore camera to saved aerial position ──────────────────────
+  useEffect(() => {
+    if (active) {
+      wasActive.current = true;
+      return;
     }
-    camera.lookAt(0, 2, 0);
-    if (controlsRef.current) {
-      controlsRef.current.target.set(0, 2, 0);
-      controlsRef.current.update(); // ← bake new spherical state now
-    }
-  }, [active]); // eslint-disable-line
+    if (!wasActive.current) return;
+    wasActive.current = false;
+
+    // Simple camera restoration - defer to next frame
+    const frameId = requestAnimationFrame(() => {
+      if (!camera) return; // Guard against unmounted component
+      
+      const r = layout.bounds.radius;
+      const store = useCityStore.getState();
+      const saved = store.streetEntryPos;
+      
+      // Use saved position or default - safely access saved array
+      const x = (saved && saved[0]) ? saved[0] : r * 0.75;
+      const y = (saved && saved[1]) ? Math.max(saved[1], 10) : r * 0.85;
+      const z = (saved && saved[2]) ? saved[2] : r * 1.05;
+      
+      camera.position.set(x, y, z);
+      camera.quaternion.set(0, 0, 0, 1);
+      camera.up.set(0, 1, 0);
+      camera.lookAt(0, 2, 0);
+      camera.updateProjectionMatrix();
+      
+      if (controlsRef.current?.target) {
+        controlsRef.current.target.set(0, 2, 0);
+        controlsRef.current.update();
+      }
+    });
+    
+    return () => cancelAnimationFrame(frameId);
+  }, [active, camera, controlsRef, layout.bounds.radius]);
+
+  // ── On ENTER: reset camera to look forward horizontally ───────────────────
+  useEffect(() => {
+    if (!active) return;
+    
+    // Reset euler to look forward (horizontal, no pitch)
+    euler.current.set(0, 0, 0, 'YXZ');
+    camera.quaternion.setFromEuler(euler.current);
+    camera.up.set(0, 1, 0);
+  }, [active, camera]);
 
   // ── Keyboard ──────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!active) return;
-    // Seed euler from current camera angle so look starts where we're facing
-    euler.current.setFromQuaternion(camera.quaternion);
 
     const onDown = (e: KeyboardEvent) => {
       keys.current.add(e.code);
       if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+      
+      // Allow Escape to exit street mode
+      if (e.code === 'Escape') {
+        useCityStore.getState().setViewMode('orbital');
+      }
     };
     const onUp = (e: KeyboardEvent) => keys.current.delete(e.code);
+    
     window.addEventListener('keydown', onDown);
     window.addEventListener('keyup',   onUp);
+    
     return () => {
       window.removeEventListener('keydown', onDown);
       window.removeEventListener('keyup',   onUp);
       keys.current.clear();
     };
-  }, [active]); // eslint-disable-line
+  }, [active]);
 
   // ── Mouse look — window-level listeners bypass R3F's pointer capture ──────
   useEffect(() => {
-    if (!active) return;
+    if (!active) {
+      // Ensure clean state when not active
+      dragging.current = false;
+      return;
+    }
+    
     const cv = gl.domElement;
+    if (!cv) return; // Guard against missing canvas
 
     const onDown = (e: MouseEvent) => {
       if (e.button === 0) {
         dragging.current = true;
-        cv.style.cursor = 'grabbing';
+        try { cv.style.cursor = 'grabbing'; } catch { /* ignore */ }
       }
     };
+    
     const onUp = () => {
       dragging.current = false;
-      cv.style.cursor = 'crosshair';
+      if (active) {
+        try { cv.style.cursor = 'crosshair'; } catch { /* ignore */ }
+      }
     };
+    
     const onMove = (e: MouseEvent) => {
-      if (!dragging.current) return;
-      euler.current.y += e.movementX * 0.0025;  // inverted: drag right → look left
+      if (!dragging.current || !active) return;
+      
+      euler.current.y += e.movementX * 0.0025;
       euler.current.x -= e.movementY * 0.0025;
       // Clamp pitch: can't look straight up / flip
       euler.current.x = Math.max(-Math.PI / 2.4, Math.min(Math.PI / 2.4, euler.current.x));
@@ -239,16 +274,18 @@ function StreetWalker({ active, controlsRef }: {
     window.addEventListener('mousedown', onDown);
     window.addEventListener('mouseup',   onUp);
     window.addEventListener('mousemove', onMove);
-    cv.style.cursor = 'crosshair';
+    try { cv.style.cursor = 'crosshair'; } catch { /* ignore */ }
 
     return () => {
       window.removeEventListener('mousedown', onDown);
       window.removeEventListener('mouseup',   onUp);
       window.removeEventListener('mousemove', onMove);
-      cv.style.cursor = '';
+      try { 
+        if (cv && cv.style) cv.style.cursor = ''; 
+      } catch { /* ignore */ }
       dragging.current = false;
     };
-  }, [active]); // eslint-disable-line
+  }, [active, camera, gl.domElement]);
 
   // ── Per-frame movement ────────────────────────────────────────────────────
   useFrame((_, delta) => {
@@ -333,9 +370,11 @@ function CityBuildings({ layout, theme }: { layout: CityLayout; theme: Theme }) 
   return (
     <group>
       {layout.buildings.map(b => {
+        if (!b || !b.position) return null; // Guard against undefined buildings
+        
         // Landmark → Town Hall
         if (b.isLandmark) {
-          const maxH = Math.max(...layout.buildings.filter(b2 => !b2.isLandmark).map(b2 => b2.height), 10);
+          const maxH = Math.max(...layout.buildings.filter(b2 => b2 && !b2.isLandmark).map(b2 => b2?.height ?? 10), 10);
           return (
             <TownHall
               key={b.id}
@@ -378,33 +417,49 @@ function Scene({ layout, theme, isPrimary }: SceneProps) {
   // Write OrbitControls target to liveCamera every frame so the minimap
   // can centre on the ground focus point rather than the camera's aerial position
   useFrame(() => {
-    if (controlsRef.current) {
-      liveCamera.targetX = controlsRef.current.target.x;
-      liveCamera.targetZ = controlsRef.current.target.z;
+    try {
+      if (controlsRef.current && controlsRef.current.target && viewMode !== 'street') {
+        liveCamera.targetX = controlsRef.current.target.x;
+        liveCamera.targetZ = controlsRef.current.target.z;
+      }
+    } catch (e) {
+      // Silently ignore - controls may be in transition state
     }
   });
 
+  // Initial camera setup
   useEffect(() => {
     const r = layout.bounds.radius;
     camera.position.set(r * 0.75, r * 0.85, r * 1.05);
     camera.lookAt(0, 2, 0);
-  }, [layout.bounds.radius]); // eslint-disable-line
+    camera.updateProjectionMatrix();
+  }, [layout.bounds.radius, camera]);
 
+  // Camera reset handler
   useEffect(() => {
     if (!cameraReset) return;
     const r = layout.bounds.radius;
+    
+    // Reset camera state
+    camera.quaternion.set(0, 0, 0, 1);
+    camera.up.set(0, 1, 0);
     camera.position.set(r * 0.75, r * 0.85, r * 1.05);
     camera.lookAt(0, 2, 0);
-    if (controlsRef.current) { controlsRef.current.target.set(0, 2, 0); controlsRef.current.update(); }
+    camera.updateMatrixWorld(true);
+    camera.updateProjectionMatrix();
+    
+    if (controlsRef.current && controlsRef.current.target) {
+      controlsRef.current.target.set(0, 2, 0);
+      controlsRef.current.update();
+    }
+    
     clearCameraReset();
-    if (viewMode === 'street') setViewMode('orbital');
-  }, [cameraReset]); // eslint-disable-line
-
-  // OrbitControls settings per view mode
-  const controlsProps = viewMode === 'street'
-    ? { minDistance: 0.1, maxDistance: 15, minPolarAngle: 0.05, maxPolarAngle: Math.PI - 0.05,
-        enablePan: false, enableRotate: false, enableZoom: false }
-    : { minDistance: 8, maxDistance: 280, minPolarAngle: 0, maxPolarAngle: Math.PI * 0.95, enablePan: true };
+    
+    // Exit street mode if active
+    if (viewMode === 'street') {
+      setViewMode('orbital');
+    }
+  }, [cameraReset, layout.bounds.radius, camera, clearCameraReset, viewMode, setViewMode]);
 
   // Mouse-button layout: pan mode swaps LEFT from rotate → pan
   const mouseButtons = panMode
@@ -415,12 +470,9 @@ function Scene({ layout, theme, isPrimary }: SceneProps) {
     <>
       <CityEnvironment theme={theme} />
       <CameraTracker />
+      <CameraHeightEnforcer active={viewMode !== 'street'} />
       <ZoomController />
       <FlyToController target={isPrimary ? cameraTarget : null} rawTarget={isPrimary ? rawCameraTarget : null} controlsRef={controlsRef} />
-
-      {isPrimary && viewMode === 'flyover' && (
-        <CinematicFlyover layout={layout} onComplete={() => setViewMode('orbital')} />
-      )}
 
       <Ground theme={theme} bounds={layout.bounds} weather={weather} />
       {isPrimary && <StreetViewGround bounds={layout.bounds} />}
@@ -431,17 +483,21 @@ function Scene({ layout, theme, isPrimary }: SceneProps) {
       <Weather weather={weather} />
       <CityBuildings layout={layout} theme={theme} />
 
-      {isPrimary && <StreetWalker active={viewMode === 'street'} controlsRef={controlsRef} />}
+      {isPrimary && <StreetWalker active={viewMode === 'street'} controlsRef={controlsRef} layout={layout} />}
 
       <OrbitControls
         ref={controlsRef}
         makeDefault
-        enabled={viewMode !== 'flyover' && viewMode !== 'street'}
+        enabled={viewMode !== 'street'}
         enableDamping
         dampingFactor={0.07}
-        target={[0, viewMode === 'street' ? 1.5 : 2, 0]}
+        target={[0, 2, 0]}
         mouseButtons={mouseButtons}
-        {...controlsProps}
+        minDistance={8}
+        maxDistance={280}
+        minPolarAngle={MIN_POLAR_ANGLE}
+        maxPolarAngle={MAX_POLAR_ANGLE}
+        enablePan={true}
       />
 
       <EffectComposer multisampling={0}>
@@ -465,6 +521,10 @@ interface Props {
 }
 
 export function CityScene({ layout, theme, isPrimary = true, style }: Props) {
+  const handleCanvasError = (error: Error) => {
+    console.error('[CityScene] Canvas error:', error);
+  };
+
   return (
     <Canvas
       shadows
@@ -476,9 +536,16 @@ export function CityScene({ layout, theme, isPrimary = true, style }: Props) {
         outputColorSpace: THREE.SRGBColorSpace,
         powerPreference: 'high-performance',
       }}
-      camera={{ fov: 52, near: 0.5, far: 500 }}
+      camera={{ fov: 52, near: 0.5, far: 1500 }}
       style={{ background: theme.sky, ...style }}
       performance={{ min: 0.4 }}
+      onCreated={(state) => {
+        // Log successful canvas creation
+        console.debug('[CityScene] Canvas created', { 
+          renderer: state.gl.info.render,
+          camera: state.camera.type
+        });
+      }}
     >
       <Suspense fallback={null}>
         <Scene layout={layout} theme={theme} isPrimary={isPrimary} />

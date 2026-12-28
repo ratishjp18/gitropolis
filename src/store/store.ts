@@ -4,8 +4,8 @@ import { fetchProfile, fetchCommitCounts, fetchBranchCounts } from '../lib/githu
 import { generateCity } from '../lib/cityGenerator';
 import { DEFAULT_THEME, DARK_THEME, LIGHT_THEME } from '../lib/themes';
 
-export type CityViewMode = 'orbital' | 'street' | 'flyover';
-export type WeatherMode  = 'none' | 'rain' | 'snow' | 'fog';
+export type CityViewMode = 'orbital' | 'street';
+export type WeatherMode  = 'auto' | 'sunny' | 'cloudy' | 'rain' | 'storm' | 'snow' | 'fog' | 'sandstorm';
 
 interface CityStore {
   username: string;
@@ -72,7 +72,7 @@ export const useCityStore = create<CityStore>((set, get) => ({
   viewMode: 'orbital', streetEntryPos: null,
   selectedBuilding: null, hoveredBuilding: null, searchQuery: '',
   highlightLanguage: null, cameraReset: false,
-  theme: DEFAULT_THEME, showStats: true, showUI: true, weather: 'none', showTownHall: false,
+  theme: DEFAULT_THEME, showStats: true, showUI: true, weather: 'auto', showTownHall: false,
 
   loadProfile: async (username) => {
     // Clear any stale commit-count cache entries for this user so archetypes
